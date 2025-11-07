@@ -1,0 +1,4 @@
+[submodule "packages/pypose_utility"]
+	path = packages/pypose_utility
+	url = https://github.com/tonyddg/pypose_utility.git
+	branch = main

@@ -1,8 +1,12 @@
-import serial
+try:
+    import serial
+except :
+    print("请安装 serial_hardware 部分的可选依赖，如 pip install '.[serial_hardware]' 或 uv sync --extra serial_hardware")
+
 import time
 
 from .._logging import getLogger, setup_logging, log_and_raise
-from .robot_interface import *
+from .robot_interface import GripperDriver
 
 logger = getLogger(__name__)
 
@@ -85,8 +89,8 @@ class RealmanGripperDriver(GripperDriver):
         serial_port: str = "/dev/ttyACM0", #端口号
         baud_rate: int = 115200,
         timeout: float = 2,
-        open_ratio: float = 0.1,
-        close_ratio: float = 1.0
+        open_ratio: float = 1.0,
+        close_ratio: float = 0.3
     ):
         self.serial_port = serial_port
         self.baud_rate = baud_rate

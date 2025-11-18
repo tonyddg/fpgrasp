@@ -1,4 +1,4 @@
-from typing import Union
+from typing import Optional, Union
 import yaml
 import time
 
@@ -34,7 +34,7 @@ def setup_logging(
         logging.config.dictConfig(conf)
 
 # 模仿 getLogger, 但使用指定的根记录器
-def getLogger(model_name: str | None = None):
+def getLogger(model_name: Optional[str] = None):
     if model_name != None: 
         return logging.getLogger(f"{BASELOG_DOMAIN}.{model_name}")
     else:

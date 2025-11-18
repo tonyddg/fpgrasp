@@ -8,14 +8,26 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
+    "fpinterface-client",
+    "matplotlib>=3.10.7",
+    "omegaconf>=2.3.0",
+    "opencv-python>=4.12.0.88",
     "pose_utility",
     "pyyaml>=6.0.3",
 ]
 
 [project.optional-dependencies]
 realman = [
-    "pyserial>=3.5",
     "Robotic_Arm",
+]
+serial_hardware = [
+    "pyserial>=3.5",
+]
+realsense = [
+    "pyrealsense2>=2.56.5.9235",
+]
+qwq-vlm = [
+    "dashscope>=1.25.0",
 ]
 
 [project.scripts]
@@ -32,3 +44,16 @@ members = [
 
 [tool.uv.sources]
 pose_utility = { workspace = true }
+fpinterface-client = { git = "https://github.com/tonyddg/fpinterface.git", subdirectory = "fpinterface-client" }
+
+[dependency-groups]
+dev = [
+    "dotenv>=0.9.9",
+]
+
+# [dependency-groups]
+# qwq-vlm = [
+#     "dashscope>=1.25.0",
+# ]
+
+# uv sync --all-extras --all-packages --group dev

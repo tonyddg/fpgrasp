@@ -1,0 +1,187 @@
+# 与夹爪坐标系对齐后, y 轴垂直与矿石平行的两面, x 轴垂指向矿石底面, 原点位于锥面下底面中心, 锥面高 0.025, 柱高 0.050
+# 底面规格 (对齐面 x 最近相对顶点 x 单边) 为绿 0.06 x 0.053 x 0.035, 黄 0.07 x 0.068 x 0.040, 蓝 0.078 x 0.074 x 0.045
+
+- target_name: "blue_big"
+  adjust_pose_obj_objexp:
+    pose_type: "xyzrxryrz"
+    pose_args:
+      is_degree: True
+    # 将物体坐标系旋转为与夹爪坐标系对齐
+    pose_value: [0, 0, 0, 0, -90, 0]
+  # 在夹取位置向外偏置
+  grasp_out_offset: 0.05
+  target_pose_obj_gripper_list:
+    # 正抓
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 0, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 90, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 180, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0,-90, 0, 0]
+    # # 侧抓 (夹爪夹住平行两面)
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, -0.0225, 0, 90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, -0.0225, 180, 90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, 0.0225, 0, -90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, 0.0225, 180, -90, 0]
+    # 侧抓 (夹爪夹住最近相对顶点)
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0.039, 0.0, 90, 0, 90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0.039, 0.0, -90, 0, 90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, -0.039, 0, -90, 0, -90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, -0.039, 0.0, 90, 0, -90]
+    # # 两面抓 (暂不考虑)
+
+- target_name: "green_small"
+  adjust_pose_obj_objexp:
+    pose_type: "xyzrxryrz"
+    pose_args:
+      is_degree: True
+    pose_value: [0, 0, 0, 0, -90, 0]
+  grasp_out_offset: 0.05
+  target_pose_obj_gripper_list:
+    # 正抓
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 0, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 90, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 180, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0,-90, 0, 0]
+    # # 侧抓 (夹爪夹住平行两面)
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, -0.0175, 0, 90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, -0.0175, 180, 90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, 0.0175, 0, -90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, 0.0175, 180, -90, 0]
+    # 侧抓 (夹爪夹住最近相对顶点)
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0.03, 0.0, 90, 0, 90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0.03, 0.0, -90, 0, 90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, -0.03, 0, -90, 0, -90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, -0.03, 0.0, 90, 0, -90]
+    # # 两面抓 (暂不考虑)
+
+- target_name: "yellow_middle"
+  adjust_pose_obj_objexp:
+    pose_type: "xyzrxryrz"
+    pose_args:
+      is_degree: True
+    pose_value: [0, 0, 0, 0, -90, 0]
+  grasp_out_offset: 0.05
+  target_pose_obj_gripper_list:
+    # 正抓
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 0, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 90, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0, 180, 0, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.05, 0, 0,-90, 0, 0]
+    # # 侧抓 (夹爪夹住平行两面)
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, -0.02, 0, 90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, -0.02, 180, 90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, 0.02, 0, -90, 0]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0, 0.02, 180, -90, 0]
+    # 侧抓 (夹爪夹住最近相对顶点)
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0.035, 0.0, 90, 0, 90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, 0.035, 0.0, -90, 0, 90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, -0.035, 0, -90, 0, -90]
+    - pose_type: "xyzrxryrz"
+      pose_args:
+        is_degree: True
+      pose_value: [0.025, -0.035, 0.0, 90, 0, -90]
+    # # 两面抓 (暂不考虑)

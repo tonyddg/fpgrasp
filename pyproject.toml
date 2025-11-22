@@ -29,6 +29,9 @@ realsense = [
 qwq-vlm = [
     "dashscope>=1.25.0",
 ]
+voice = [
+    "voice-recognizer",
+]
 
 [project.scripts]
 fpgrasp = "fpgrasp:main"
@@ -45,6 +48,7 @@ members = [
 [tool.uv.sources]
 pose_utility = { workspace = true }
 fpinterface-client = { git = "https://github.com/tonyddg/fpinterface.git", subdirectory = "fpinterface-client" }
+voice-recognizer = { git = "https://github.com/tonyddg/VoiceRecognizer.git" }
 
 [dependency-groups]
 dev = [

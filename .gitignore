@@ -14,3 +14,4 @@ logs
 
 # local configuration
 .env
+tmp.wav

@@ -29,3 +29,8 @@ loggers:
     # 可通过配置修改记录器, 实现不同场景的切换
     level: DEBUG
     handlers: [console, file]
+  # 使用模块名作为模块的模块根记录器
+  voice_recognizer:
+    # 可通过配置修改记录器, 实现不同场景的切换
+    level: DEBUG
+    handlers: [console, file]

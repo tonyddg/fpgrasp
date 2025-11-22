@@ -2,15 +2,16 @@
 机器人接口
 '''
 
+from pathlib import Path
 from fpgrasp.device.robot_interface import ArmCmdQueue, ArmDriverCmdBlock, GripperDriver, DepthCamera, TargetDetect
 from fpgrasp.fpgrasp.grasp_selector import GraspSelector, RobotConstrainFun
 from fpgrasp.utility.image_process import bbox_to_mask
-from fpgrasp._logging import getLogger
+from fpgrasp._logging import getLogger, get_log_output_root
 
 from fpinterface_client import FoundationPoseClient
 from pose_utility import Pose
 
-from typing import Optional, Tuple
+from typing import Optional, Tuple, Union
 import numpy as np
 import time
 
@@ -53,11 +54,79 @@ class FPRobot:
         self.joint_weight = joint_weight
         self.robot_constrain_fun = robot_constrain_fun
 
+    def debug_vis(
+        self,
+        save_path: Union[Path, str],
+
+        rgb: np.ndarray,
+        depth: np.ndarray,
+        mask: Optional[np.ndarray] = None,
+        target_label: Optional[str] = None,
+
+        pose_cam_obj: Optional[Pose] = None,
+        target_pose_base_tcp: Optional[Pose] = None
+    ):
+        '''
+        绘制调试用的图片
+        '''
+        from pose_utility.camera_visualize import CameraVisualize
+        from matplotlib import pyplot as plt
+
+        fig, axes = plt.subplot_mosaic([[0, 1], [2, 3]])
+
+        cam_vis = CameraVisualize(self.depth_cam.get_intrinsic())
+
+        if mask is not None and target_label is not None:
+            rgb_depth = rgb.copy()
+            norm_depth = (np.asarray(depth, dtype = np.float64) - np.min(depth)) / (np.max(depth) + np.min(depth))
+            norm_depth = np.reshape(norm_depth, shape = (depth.shape[0], depth.shape[1], 1))
+            rgb_depth = np.asarray(rgb_depth * norm_depth, dtype = np.uint8)
+            axes[0].imshow(rgb_depth)
+            axes[0].set_title("RGB Depth Mix")
+
+            rgb_mask = rgb.copy()
+            rgb_mask[mask == 0] = 0
+            axes[1].imshow(rgb_mask)
+            axes[1].set_title(f"Target Detect: {target_label}")
+
+        else:
+            axes[0].imshow(rgb)
+            axes[0].set_title("RGB")
+
+            axes[1].imshow(depth)
+            axes[1].set_title("Depth")
+
+        if pose_cam_obj is not None:
+            axis_rgb = rgb.copy()
+            axis_rgb = cam_vis.draw_xyz_axis(axis_rgb, ob_in_cam=pose_cam_obj.to_T())
+
+            axes[2].imshow(axis_rgb)
+            axes[2].set_title(f"Target Pose")
+
+        if target_pose_base_tcp is not None:
+            grasp_rgb = rgb.copy()
+            grasp_rgb = cam_vis.draw_gripper(grasp_rgb, target_pose_base_tcp.to_T())
+            
+            axes[3].imshow(grasp_rgb)
+            axes[3].set_title(f"Target Grasp")
+
+        elif target_label is not None and pose_cam_obj is not None:
+            grasp_rgb = rgb.copy()
+            grasp_rgb = self.grasp_selector.vis(grasp_rgb, target_label, cam_vis, pose_cam_obj)
+            
+            axes[3].imshow(grasp_rgb)
+            axes[3].set_title(f"All Grasp")
+
+        fig.set_layout_engine("compressed")
+        fig.savefig(save_path)
+        plt.close(fig)
+
     def try_grasp(
         self, 
         user_command: str,
         target_label: Optional[str], # 对应 FP 与 GS 的目标库, 提供时将由 vlm 识别
-        out_debug_info: Optional[dict] = None
+        out_debug_info: Optional[dict] = None,
+        out_debug_figure_path: Optional[Union[Path, str]] = None,
 
     ) -> Tuple[Optional[Pose], float]:
 
@@ -81,6 +150,8 @@ class FPRobot:
 
         if target_bbox is None:
             logger.warning("没有检测到目标")
+            if out_debug_figure_path is not None:
+                self.debug_vis(out_debug_figure_path, rgb, depth)
             return None, 0
 
         timer_start = time.perf_counter()
@@ -107,8 +178,12 @@ class FPRobot:
 
         if target_pose_base_tcp is None:
             logger.warning("没有合适的抓取位姿")
+            if out_debug_figure_path is not None:
+                self.debug_vis(out_debug_figure_path, rgb, depth, mask, target_label, pose_cam_obj)
             return None, 0
         
+        if out_debug_figure_path is not None:
+            self.debug_vis(out_debug_figure_path, rgb, depth, mask, target_label, pose_cam_obj, target_pose_base_tcp)
         logger.info(f"选择抓取位姿 {str(target_pose_base_tcp)}")
         return target_pose_base_tcp, best_joint_distance
     
@@ -214,7 +289,16 @@ class FPRobot:
         min_score: float = 2.5,
         user_command: str = "蓝色的物体",
         target: Optional[str] = "blue_big",
+
+        # __AUTO_BY_LOG__ 表示调用 setup_logging() 后，默认将调试图片输出到 log 目录下
+        out_debug_figure_path: Optional[Union[Path, str]] = "__AUTO_BY_LOG__",
     ):
+
+        if out_debug_figure_path == "__AUTO_BY_LOG__":
+            out_debug_figure_path = get_log_output_root()
+            if out_debug_figure_path is not None:
+                out_debug_figure_path = out_debug_figure_path.joinpath("debug.png")
+        print(out_debug_figure_path)
 
         logger.info(f"开始测试")
         self.arm.reset(0.2)
@@ -222,6 +306,7 @@ class FPRobot:
         target_pose_base_tcp, score = self.try_grasp(
             user_command,
             target,
+            out_debug_figure_path = out_debug_figure_path
         )
 
         if target_pose_base_tcp is None:
@@ -259,8 +344,17 @@ class FPRobot:
         min_score: float = 2.5,
         user_command: str = "蓝色的物体",
         target: Optional[str] = "blue_big",
+
+        # 调用 setup_logging() 后，默认将调试图片输出到 log 目录下
+        # __AUTO__ 表示调用 setup_logging() 后，默认将调试图片输出到 log 目录下
+        out_debug_figure_path: Optional[Union[Path, str]] = "__AUTO_BY_LOG__",
     ):
         
+        if out_debug_figure_path == "__AUTO_BY_LOG__":
+            out_debug_figure_path = get_log_output_root()
+            if out_debug_figure_path is not None:
+                out_debug_figure_path.joinpath("debug.png")
+
         np.random.seed(seed)
 
         capture_total_time = 0
@@ -275,7 +369,8 @@ class FPRobot:
             target_pose_base_tcp, score = self.try_grasp(
                 user_command,
                 target,
-                time_dict
+                time_dict,
+                out_debug_figure_path = out_debug_figure_path
             )
 
             capture_total_time += time_dict["capture"]

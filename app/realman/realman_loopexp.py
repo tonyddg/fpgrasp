@@ -14,8 +14,10 @@ if __name__ == "__main__":
     put_pose = Pose.from_xyzrxryrz_list([0.30001155, 0.00, 0.25, 3.14098348e+00, 2.19270573e-05, 1.04707553e+00])
     robot.loop_grasp_and_put(
         1, put_pose,
-        user_command = "黄色的物体",
-        target = "yellow_middle",
+        # user_command = "黄色的物体",
+        # target = "yellow_middle",
+        user_command = "蓝色的物体",
+        target = "blue_big",
 
         max_x = 0.15,
         min_x = -0.05,

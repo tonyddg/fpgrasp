@@ -12,6 +12,8 @@ from pathlib import Path
 BASELOG_DOMAIN = "robot_interface"
 # 基于当前文件检索 log_config.yaml
 LOG_CONFIG_ROOT = Path(__file__).parent
+# 日志文件夹
+using_log_output_root: Optional[Path] = None
 
 # 仅在主程序调用, 避免重复初始化
 def setup_logging(
@@ -21,6 +23,8 @@ def setup_logging(
         log_output_root = Path(log_output_root)
     if not log_output_root.exists():
         log_output_root.mkdir(parents = True)
+    global using_log_output_root
+    using_log_output_root = log_output_root
 
     with open(LOG_CONFIG_ROOT.joinpath("log_config.yaml"), encoding = 'utf-8') as f:
         # 使用 pyyaml 模块加载配置, 加载器选择 FullLoader 或 SafeLoader
@@ -32,6 +36,9 @@ def setup_logging(
 
         # 在配置文件中仅设置根记录器, 其下的子记录器的内容能自动传递到根记录器
         logging.config.dictConfig(conf)
+
+def get_log_output_root():
+    return using_log_output_root
 
 # 模仿 getLogger, 但使用指定的根记录器
 def getLogger(model_name: Optional[str] = None):

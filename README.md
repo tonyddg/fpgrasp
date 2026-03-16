@@ -2,7 +2,13 @@
 
 基于 FoundationPose 的抓取控制
 
-![](./grasp_flow.png)
+![](./docs/video.gif)
+
+## 项目介绍
+
+![](./docs/flow_chart.png)
+
+![](./docs/grasp_flow.png)
 
 ## 基本安装
 
@@ -21,9 +27,15 @@ uv venv --python 3.10
 uv sync --all-extras --all-packages --group dev
 # 仅安装本体算法
 uv sync
+# 填写 VLM 所需的环境变量, 详见 src/fpgrasp/device/vlm_detect.py
+vim .env
 
-# 运行脚本
+# 启动 fpinterface
+docker start  fpinterface && docker exec -it fpinterface bash -c "cd /app/app && uvicorn server:app"
+# 仅检测的最小测试脚本 (无需硬件支持, 但需要 VLM API)
 uv run python ./app/grasp_view.py
+# 语音输入完整测试脚本 (需要硬件支持)
+uv run python ./app/realman/realman_cmdexp.py
 ```
 
 ## 代码结构

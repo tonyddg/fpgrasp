@@ -8,5 +8,5 @@ vr_clt:
   max_record_time: 60.0
 sst_clt:
   request_timeout: 10.0
-  try_interval: 3.0
-  max_try_time: 5
+  try_interval: 5.0
+  max_try_time: 20

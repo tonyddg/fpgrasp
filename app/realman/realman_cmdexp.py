@@ -27,6 +27,8 @@ if __name__ == "__main__":
     if user_command is None:
         user_command = "中间的物体"
 
+    # user_command = "黄色的物体"
+
     robot.single_grasp_and_put(
         put_pose,
         user_command = user_command, # 左边的物体
